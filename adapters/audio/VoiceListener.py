@@ -177,33 +177,36 @@ class VoiceListener:
         self.p.terminate()
 
     def recognize_from_microphone(self,audio_stream):
+        result = model.transcribe(audio_stream, language="fr", fp16=False)
+        texte = result["text"].strip()
+        return texte
 
 
-        speech_config = speechsdk.SpeechConfig(subscription=os.getenv('SPEECH_KEY'), region="francecentral")
-        speech_config.speech_recognition_language = "fr-FR"
-
-        # Crée un flux push pour envoyer les données audio
-        push_stream = speechsdk.audio.PushAudioInputStream()
-        audio_config = speechsdk.audio.AudioConfig(stream=push_stream)
-
-        recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
-
-        # Envoie les données WAV lues depuis le flux mémoire
-        push_stream.write(audio_stream.read())
-        push_stream.close()
-
-        print("🔍 Reconnaissance en cours...")
-        result = recognizer.recognize_once_async().get()
-
-        if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-            print("✅ Reconnu :", result.text)
-            return result.text
-        elif result.reason == speechsdk.ResultReason.NoMatch:
-            print("❌ Aucun résultat :", result.no_match_details)
-        elif result.reason == speechsdk.ResultReason.Canceled:
-            print("🚫 Annulé :", result.cancellation_details.reason)
-            if result.cancellation_details.reason == speechsdk.CancellationReason.Error:
-                print("🛑 Détails de l'erreur1 :", result.cancellation_details.error_details)
+        # speech_config = speechsdk.SpeechConfig(subscription=os.getenv('SPEECH_KEY'), region="francecentral")
+        # speech_config.speech_recognition_language = "fr-FR"
+        #
+        # # Crée un flux push pour envoyer les données audio
+        # push_stream = speechsdk.audio.PushAudioInputStream()
+        # audio_config = speechsdk.audio.AudioConfig(stream=push_stream)
+        #
+        # recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
+        #
+        # # Envoie les données WAV lues depuis le flux mémoire
+        # push_stream.write(audio_stream.read())
+        # push_stream.close()
+        #
+        # print("🔍 Reconnaissance en cours...")
+        # result = recognizer.recognize_once_async().get()
+        #
+        # if result.reason == speechsdk.ResultReason.RecognizedSpeech:
+        #     print("✅ Reconnu :", result.text)
+        #     return result.text
+        # elif result.reason == speechsdk.ResultReason.NoMatch:
+        #     print("❌ Aucun résultat :", result.no_match_details)
+        # elif result.reason == speechsdk.ResultReason.Canceled:
+        #     print("🚫 Annulé :", result.cancellation_details.reason)
+        #     if result.cancellation_details.reason == speechsdk.CancellationReason.Error:
+        #         print("🛑 Détails de l'erreur1 :", result.cancellation_details.error_details)
 
     def listen_and_transcribe(self):
         print("🎙️ En attente de 'Sophie'...")
