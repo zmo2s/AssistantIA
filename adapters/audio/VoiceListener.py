@@ -177,6 +177,8 @@ class VoiceListener:
         self.p.terminate()
 
     def recognize_from_microphone(self,audio_stream):
+
+
         speech_config = speechsdk.SpeechConfig(subscription=os.getenv('SPEECH_KEY'), region="francecentral")
         speech_config.speech_recognition_language = "fr-FR"
 
@@ -201,13 +203,13 @@ class VoiceListener:
         elif result.reason == speechsdk.ResultReason.Canceled:
             print("🚫 Annulé :", result.cancellation_details.reason)
             if result.cancellation_details.reason == speechsdk.CancellationReason.Error:
-                print("🛑 Détails de l'erreur :", result.cancellation_details.error_details)
+                print("🛑 Détails de l'erreur1 :", result.cancellation_details.error_details)
 
     def listen_and_transcribe(self):
         print("🎙️ En attente de 'Sophie'...")
 
         self.ring_buffer = collections.deque(maxlen=15)  # ~300ms
-        self.voiced_frames.clear()
+        self.voiced_frames = []  # reset as list
         self.silence_count = 0
         self.triggered = False
 
@@ -228,12 +230,13 @@ class VoiceListener:
                 if self.triggered:
                     self.silence_count += 1
                     self.voiced_frames.append(frame)
-                    if self.silence_count > 6:
+                    if self.silence_count > 6:  # ~300ms silence
                         print("🛑 Fin de la phrase.")
                         break
                 else:
                     self.ring_buffer.append(frame)
 
+        # Combine audio frames
         audio = b''.join(self.voiced_frames)
         self.voiced_frames.clear()
         self.triggered = False
@@ -243,14 +246,16 @@ class VoiceListener:
         wav_buffer = io.BytesIO()
         with wave.open(wav_buffer, 'wb') as wf:
             wf.setnchannels(1)
-            wf.setsampwidth(2)
+            wf.setsampwidth(2)  # 16-bit PCM
             wf.setframerate(SAMPLE_RATE)
             wf.writeframes(audio)
+
         wav_buffer.seek(0)
-        print("cill")
-        # Vérifie que c'est bien une voix humaine (transcription non vide)
+        print("✅ Buffer WAV prêt")
+
+        # Vérifie que c'est bien une voix humaine
         if self.detect_vocie1(wav_buffer):  # si vrai = vraie voix détectée
-            wav_buffer.seek(0)
+            wav_buffer.seek(0)  # repositionner avant lecture
             texte = self.recognize_from_microphone(wav_buffer)
             print("📝 Transcription:", texte)
             return texte
