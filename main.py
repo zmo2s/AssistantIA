@@ -9,7 +9,7 @@ from adapters.avatar.vtubeStudio_adapter import VtubeStudioAdapter
 from application.use_cases.voice_assistant import VoiceAssistant
 
 if __name__ == "__main__":
-    mode = 0
+    mode = 1
     if mode == 0:
         nlp = OpenAIAdapter()
         avatar = VtubeStudioAdapter()
@@ -25,7 +25,7 @@ if __name__ == "__main__":
             print("🛑 Stopped manually.")
     if mode == 1:
         nlp = OpenAIAdapter()
-        avatar = AudioOutput()
+        avatar = None
         listener = VoiceListener()
         tts = EvenLabsAdapter()
         audio = AudioOutput()

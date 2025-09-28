@@ -1,4 +1,6 @@
 import io
+import tempfile
+
 from domain.ports.nlp_port import Avatar
 
 
@@ -120,13 +122,13 @@ class VoiceListener:
             for i in range(self.p.get_device_count()):
                 info = self.p.get_device_info_by_index(i)
                 name = info["name"]
-                print(f"{i}: {name} | inputs={info['maxInputChannels']} | rate={int(info['defaultSampleRate'])}")
+
 
                 # Si le nom contient "Elgato Wave:3", on garde son index
                 if "Mic In (Elgato Wave:3)" in name:
                     device_index = i
                     break
-
+                print(f"{i}: {name} | inputs={info['maxInputChannels']} | rate={int(info['defaultSampleRate'])}")
 
             print(device_index)
 
@@ -177,7 +179,17 @@ class VoiceListener:
         self.p.terminate()
 
     def recognize_from_microphone(self,audio_stream):
-        result = model.transcribe(audio_stream, language="fr", fp16=False)
+
+        # go back to start of BytesIO
+        audio_stream.seek(0)
+
+        # save to temporary wav file
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            tmp.write(audio_stream.read())
+            tmp_path = tmp.name
+
+        # transcribe using file path
+        result = model.transcribe(tmp_path, language="fr", fp16=False)
         texte = result["text"].strip()
         return texte
 
