@@ -25,6 +25,9 @@ class LipSyncAdapter:
             print(f"❌ Erreur WebSocket : {e}")
 
     async def play_wav_and_sync(self,websocket, wav_stream: io.BytesIO):
+        print("test1231")
+        wav_stream.seek(0)
+        print(type(wav_stream))
         data, samplerate = sf.read(wav_stream)
         chunk_duration = 0.05  # 50 ms
         chunk_size = int(chunk_duration * samplerate)

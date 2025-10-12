@@ -9,7 +9,7 @@ from adapters.avatar.vtubeStudio_adapter import VtubeStudioAdapter
 from application.use_cases.voice_assistant import VoiceAssistant
 
 if __name__ == "__main__":
-    mode = 1
+    mode = 0
     if mode == 0:
         nlp = OpenAIAdapter()
         avatar = VtubeStudioAdapter()

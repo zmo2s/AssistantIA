@@ -181,44 +181,19 @@ class VoiceListener:
     def recognize_from_microphone(self,audio_stream):
 
         # go back to start of BytesIO
-        audio_stream.seek(0)
-
+        # audio_stream.seek(0)
+        #
         # save to temporary wav file
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
             tmp.write(audio_stream.read())
             tmp_path = tmp.name
 
-        # transcribe using file path
-        result = model.transcribe(tmp_path, language="fr", fp16=False)
-        texte = result["text"].strip()
-        return texte
+        # # transcribe using file path
+        # result = model.transcribe(tmp_path, language="fr", fp16=False)
+        # texte = result["text"].strip()
+        # return texte
 
-
-        # speech_config = speechsdk.SpeechConfig(subscription=os.getenv('SPEECH_KEY'), region="francecentral")
-        # speech_config.speech_recognition_language = "fr-FR"
-        #
-        # # Crée un flux push pour envoyer les données audio
-        # push_stream = speechsdk.audio.PushAudioInputStream()
-        # audio_config = speechsdk.audio.AudioConfig(stream=push_stream)
-        #
-        # recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
-        #
-        # # Envoie les données WAV lues depuis le flux mémoire
-        # push_stream.write(audio_stream.read())
-        # push_stream.close()
-        #
-        # print("🔍 Reconnaissance en cours...")
-        # result = recognizer.recognize_once_async().get()
-        #
-        # if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-        #     print("✅ Reconnu :", result.text)
-        #     return result.text
-        # elif result.reason == speechsdk.ResultReason.NoMatch:
-        #     print("❌ Aucun résultat :", result.no_match_details)
-        # elif result.reason == speechsdk.ResultReason.Canceled:
-        #     print("🚫 Annulé :", result.cancellation_details.reason)
-        #     if result.cancellation_details.reason == speechsdk.CancellationReason.Error:
-        #         print("🛑 Détails de l'erreur1 :", result.cancellation_details.error_details)
+        return recognize_speech(tmp.name)
 
     def listen_and_transcribe(self):
         print("🎙️ En attente de 'Sophie'...")
@@ -277,3 +252,43 @@ class VoiceListener:
         else:
             print("❌ Ce n'était pas une vraie voix.")
             return None
+
+
+import requests
+
+def recognize_speech(filename):
+    # ⚠️ NEVER hardcode your key in production, use env var instead
+    subscription_key = "6BD3CVQxR7tPKv5hADsdaRvEkYL6BAQ8d9AIhtOA5stQOaMkypkBJQQJ99BIAC5T7U2XJ3w3AAAYACOGzyiS"
+
+    region = "francecentral"
+
+    # Same endpoint as your curl
+    endpoint = f"https://{region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1"
+
+    params = {
+        "language": "fr-FR"
+    }
+    headers = {
+        "Ocp-Apim-Subscription-Key": subscription_key,
+        "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000"
+    }
+
+    # Send file binary
+    with open(filename, "rb") as f:
+        audio_data = f.read()
+
+    print("🔍 Sending audio to Azure Speech service...")
+    response = requests.post(endpoint, params=params, headers=headers, data=audio_data)
+
+    if response.status_code == 200:
+        print("✅ Recognition result:", response.json())
+        return response.text
+    else:
+        print(f"🚫 Error {response.status_code}: {response.text}")
+        return None
+
+
+
+
+#if __name__ == "__main__":
+#    recognize_speech(r"C:\Users\anto9\PycharmProjects\pythonProject3\voix.wav")

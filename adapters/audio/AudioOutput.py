@@ -7,12 +7,12 @@ class AudioOutput:
     async def play(wav_path, device_name: str = "Voicemeeter Input"):
         """
         Plays a WAV file as if it were coming from the microphone
-        by sending it to a virtual device (Voicemeeter Input).
-        :param wav_path: Full path to the WAV file
-        :param device_name: Name of the virtual audio device (default: Voicemeeter Input)
+        by sending it to a virtual device (Voicemeeter Input),
+        AND also to SteelSeries Sonar - Microphone so you can hear it.
         """
         wav_path = r"C:\Users\anto9\PycharmProjects\pythonProject3\output.wav"
         device_name: str = "Voicemeeter Input"
+
         if not os.path.exists(wav_path):
             raise FileNotFoundError(f"❌ File not found: {wav_path}")
 
@@ -27,7 +27,9 @@ class AudioOutput:
                     return i
             raise RuntimeError(f"No device found containing '{name_part}'")
 
-        device_index = find_device_by_name(device_name)
+        # 🎚️ Find Voicemeeter and SteelSeries Sonar devices
+        vm_index = find_device_by_name(device_name)
+        sonar_index = find_device_by_name("SteelSeries Sonar - Microphone")
 
         # 🎵 Load WAV
         wav = AudioSegment.from_wav(wav_path).set_channels(1)  # force mono
@@ -35,21 +37,34 @@ class AudioOutput:
 
         # 🟢 Run blocking playback in background thread
         def _play_sync():
-            stream = p.open(
+            stream_vm = p.open(
                 format=p.get_format_from_width(wav.sample_width),
                 channels=1,
                 rate=wav.frame_rate,
                 output=True,
-                output_device_index=device_index
+                output_device_index=vm_index
             )
+            stream_sonar = p.open(
+                format=p.get_format_from_width(wav.sample_width),
+                channels=1,
+                rate=wav.frame_rate,
+                output=True,
+                output_device_index=sonar_index
+            )
+
             chunk_size = 1024
             for i in range(0, len(raw_bytes), chunk_size):
-                stream.write(raw_bytes[i:i + chunk_size])
-            stream.stop_stream()
-            stream.close()
+                data = raw_bytes[i:i + chunk_size]
+                stream_vm.write(data)
+                stream_sonar.write(data)
+
+            stream_vm.stop_stream();
+            stream_vm.close()
+            stream_sonar.stop_stream();
+            stream_sonar.close()
 
         await asyncio.to_thread(_play_sync)
-        print("✅ WAV finished playing as microphone input")
+        print("✅ WAV finished playing to Voicemeeter + SteelSeries Sonar - Microphone")
 
 
 # -------------------------
