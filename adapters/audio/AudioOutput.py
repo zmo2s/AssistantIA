@@ -35,6 +35,10 @@ class AudioOutput:
         wav = AudioSegment.from_wav(wav_path).set_channels(1)  # force mono
         raw_bytes = wav.raw_data
 
+
+
+        
+
         # 🟢 Run blocking playback in background thread
         def _play_sync():
             stream_vm = p.open(

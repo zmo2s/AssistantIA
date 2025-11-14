@@ -32,6 +32,8 @@ class EvenLabsPort():
     def evenlabs(self,str):
         pass
 
+
+
 class LipSyncAdapter():
     @abstractmethod
     def play_wav_and_sync(self,websocket):
