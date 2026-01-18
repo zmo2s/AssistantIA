@@ -46,6 +46,7 @@ class VoiceAssistant:
             audio_bytes = self.tts.synthesize(reply)
             self.save_wav_from_bytesio(audio_bytes, "output.wav")
 
+            print(audio_bytes)
             await self.audio.play(audio_bytes)
 
 

@@ -10,13 +10,13 @@ from adapters.avatar.vtubeStudio_adapter import VtubeStudioAdapter
 from application.use_cases.voice_assistant import VoiceAssistant
 
 if __name__ == "__main__":
-    mode = 4
+    mode = 0
     if mode == 0:
         nlp = OpenAIAdapter()
         avatar = VtubeStudioAdapter()
         listener = VoiceListener()
         tts = AzurAdapter()
-        audio = LipSyncAdapter(avatar)
+        audio = AudioOutput()
 
         service = VoiceAssistant(nlp, avatar, listener, tts,audio)
 
@@ -42,7 +42,7 @@ if __name__ == "__main__":
         nlp = OpenAIAdapter()
         avatar = None
         listener = VoiceListener()
-        tts = AzurAdapter()
+        tts = EvenLabsAdapter()
         audio = AudioOutput()
 
         service = VoiceAssistant(nlp, avatar, listener, tts, audio)

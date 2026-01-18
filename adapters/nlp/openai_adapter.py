@@ -16,7 +16,7 @@ class OpenAIAdapter(NLPPort):
             text = str(text)
         text = text.encode("utf-8", errors="ignore").decode("utf-8")
 
-        file_path = "Model/cute.txt"
+        file_path = "Model/personnality1.txt"
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 localfile_content = f.read()

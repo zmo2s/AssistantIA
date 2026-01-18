@@ -20,7 +20,9 @@ class AzurAdapter():
         print("Azur running")
         # Configure Azure
         speech_config = speechsdk.SpeechConfig(subscription=SPEECH_KEY, region=REGION)
-        speech_config.speech_synthesis_voice_name = "en-US-NancyNeural"
+        # fr-FR-DeniseNeural
+        # en-US-NancyNeural
+        speech_config.speech_synthesis_voice_name = "fr-FR-DeniseNeural"
         speech_config.set_speech_synthesis_output_format(
             speechsdk.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3
         )
